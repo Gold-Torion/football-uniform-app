@@ -19,7 +19,7 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 export function AuthStack() {
   return (
     <Stack.Navigator
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#06080F' } }}
+      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#335336' } }}
     >
       <Stack.Screen name="SignIn" component={SignInScreen} />
       <Stack.Screen name="VerifyPhone" component={VerifyPhoneScreen} />

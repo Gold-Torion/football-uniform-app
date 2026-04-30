@@ -13,6 +13,7 @@ import {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
 import { AuthApi } from '../../api/auth';
+import { useAuthStore } from '../../store/auth.store';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'LgpdConsent'>;
 
@@ -26,6 +27,7 @@ export function LgpdConsentScreen({ navigation }: Props) {
   const [version, setVersion] = useState<string | null>(null);
   const [privacyUrl, setPrivacyUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const setSession = useAuthStore((s) => s.setSession);
 
   useEffect(() => {
     AuthApi.getLgpdPrompt()
@@ -45,11 +47,11 @@ export function LgpdConsentScreen({ navigation }: Props) {
     if (!version) return;
     setBusy(true);
     try {
-      // TODO(auth-mobile): AuthApi.recordLgpdConsent(true, version) and
-      // commit the returned session to useAuthStore. The RootNavigator will
-      // then swap to the Main tabs automatically.
-    } catch (err) {
-      Alert.alert('Erro', 'Não foi possível registrar o consentimento.');
+      const session = await AuthApi.recordLgpdConsent(true, version);
+      await setSession(session);
+      // RootNavigator detects lgpdConsentAt is now set → switches to MainTabs.
+    } catch {
+      Alert.alert('Erro', 'Não foi possível registrar o consentimento. Verifique sua conexão.');
     } finally {
       setBusy(false);
     }
@@ -102,7 +104,7 @@ export function LgpdConsentScreen({ navigation }: Props) {
             onPress={() => Linking.openURL(privacyUrl)}
             className="mt-4"
           >
-            <Text className="text-brand font-semibold">Ler política completa →</Text>
+            <Text className="text-arena-verde font-semibold">Ler política completa →</Text>
           </Pressable>
         )}
       </ScrollView>
@@ -111,12 +113,12 @@ export function LgpdConsentScreen({ navigation }: Props) {
         <Pressable
           onPress={onAccept}
           disabled={!version || busy}
-          className={`rounded-2xl py-4 items-center ${version ? 'bg-brand' : 'bg-ink-3/30'}`}
+          className={`rounded-2xl py-4 items-center ${version ? 'bg-arena-dourado' : 'bg-ink-3/30'}`}
         >
           {busy ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color="#1C1A14" />
           ) : (
-            <Text className="text-white font-bold text-base">Aceitar e continuar</Text>
+            <Text className="text-arena-fundo font-bold text-base">Aceitar e continuar</Text>
           )}
         </Pressable>
         <Pressable onPress={onDecline} className="py-3 items-center">

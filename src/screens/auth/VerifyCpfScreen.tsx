@@ -13,6 +13,8 @@ import {
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
+import { AuthApi } from '../../api/auth';
+import { useAuthStore } from '../../store/auth.store';
 import { isValidCpf, maskCpf, stripCpf } from '../../utils/cpf';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'VerifyCpf'>;
@@ -25,6 +27,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'VerifyCpf'>;
 export function VerifyCpfScreen({ navigation }: Props) {
   const [raw, setRaw] = useState('');
   const [busy, setBusy] = useState(false);
+  const setSession = useAuthStore((s) => s.setSession);
 
   const digits = useMemo(() => stripCpf(raw), [raw]);
   const fullLength = digits.length === 11;
@@ -40,17 +43,18 @@ export function VerifyCpfScreen({ navigation }: Props) {
     if (!valid) return;
     setBusy(true);
     try {
-      // TODO(auth-mobile): AuthApi.verifyCpf(digits).
+      const session = await AuthApi.verifyCpf(digits);
+      await setSession(session);
       navigation.navigate('LgpdConsent');
-    } catch (err) {
-      Alert.alert('CPF', 'Não foi possível validar o CPF.');
+    } catch {
+      Alert.alert('CPF', 'Não foi possível validar o CPF. Verifique sua conexão.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-primary-900">
+    <SafeAreaView className="flex-1 bg-arena-verde">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
@@ -81,7 +85,7 @@ export function VerifyCpfScreen({ navigation }: Props) {
             </Text>
           )}
           {status === 'valid' && (
-            <Text className="text-brand mt-3 text-sm">CPF válido.</Text>
+            <Text className="text-arena-dourado mt-3 text-sm font-semibold">CPF válido.</Text>
           )}
         </View>
 
@@ -89,12 +93,12 @@ export function VerifyCpfScreen({ navigation }: Props) {
           <Pressable
             onPress={onSubmit}
             disabled={!valid || busy}
-            className={`rounded-2xl py-4 items-center ${valid ? 'bg-brand' : 'bg-white/15'}`}
+            className={`rounded-2xl py-4 items-center ${valid ? 'bg-arena-dourado' : 'bg-white/15'}`}
           >
             {busy ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color="#1C1A14" />
             ) : (
-              <Text className="text-white font-bold text-base">Continuar</Text>
+              <Text className="text-arena-fundo font-bold text-base">Continuar</Text>
             )}
           </Pressable>
         </View>

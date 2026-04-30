@@ -13,6 +13,8 @@ import {
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { AuthStackParamList } from '../../navigation/types';
+import { AuthApi } from '../../api/auth';
+import { useAuthStore } from '../../store/auth.store';
 import { isValidE164, maskBrazilianPhone, toBrazilianE164 } from '../../utils/phone';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'VerifyPhone'>;
@@ -30,6 +32,7 @@ export function VerifyPhoneScreen({ navigation }: Props) {
   const [phoneRaw, setPhoneRaw] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const setSession = useAuthStore((s) => s.setSession);
 
   const e164 = useMemo(() => toBrazilianE164(phoneRaw), [phoneRaw]);
   const phoneValid = e164 !== null && isValidE164(e164);
@@ -38,10 +41,10 @@ export function VerifyPhoneScreen({ navigation }: Props) {
     if (!phoneValid) return;
     setBusy(true);
     try {
-      // TODO(auth-mobile): AuthApi.startPhoneVerification(e164!).
+      await AuthApi.startPhoneVerification(e164!);
       setStep('enter-code');
-    } catch (err) {
-      Alert.alert('Erro', 'Não foi possível enviar o código.');
+    } catch {
+      Alert.alert('Erro', 'Não foi possível enviar o código. Verifique sua conexão.');
     } finally {
       setBusy(false);
     }
@@ -51,17 +54,18 @@ export function VerifyPhoneScreen({ navigation }: Props) {
     if (code.length !== 6) return;
     setBusy(true);
     try {
-      // TODO(auth-mobile): AuthApi.verifyPhone(e164!, code).
+      const session = await AuthApi.verifyPhone(e164!, code);
+      await setSession(session);
       navigation.navigate('VerifyCpf');
-    } catch (err) {
-      Alert.alert('Código inválido', 'Tente novamente.');
+    } catch {
+      Alert.alert('Código inválido', 'O código está incorreto ou expirou. Tente novamente.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-primary-900">
+    <SafeAreaView className="flex-1 bg-arena-verde">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
@@ -105,12 +109,12 @@ export function VerifyPhoneScreen({ navigation }: Props) {
             <Pressable
               onPress={onSendCode}
               disabled={!phoneValid || busy}
-              className={`rounded-2xl py-4 items-center ${phoneValid ? 'bg-brand' : 'bg-white/15'}`}
+              className={`rounded-2xl py-4 items-center ${phoneValid ? 'bg-arena-dourado' : 'bg-white/15'}`}
             >
               {busy ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color="#1C1A14" />
               ) : (
-                <Text className="text-white font-bold text-base">Enviar código</Text>
+                <Text className="text-arena-fundo font-bold text-base">Enviar código</Text>
               )}
             </Pressable>
           ) : (
@@ -118,12 +122,12 @@ export function VerifyPhoneScreen({ navigation }: Props) {
               <Pressable
                 onPress={onVerifyCode}
                 disabled={code.length !== 6 || busy}
-                className={`rounded-2xl py-4 items-center ${code.length === 6 ? 'bg-brand' : 'bg-white/15'}`}
+                className={`rounded-2xl py-4 items-center ${code.length === 6 ? 'bg-arena-dourado' : 'bg-white/15'}`}
               >
                 {busy ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color="#1C1A14" />
                 ) : (
-                  <Text className="text-white font-bold text-base">Verificar</Text>
+                  <Text className="text-arena-fundo font-bold text-base">Verificar</Text>
                 )}
               </Pressable>
               <Pressable onPress={() => setStep('enter-phone')} className="items-center py-2">

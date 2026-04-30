@@ -17,12 +17,12 @@ export function MainTabs() {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: colors.brand,
+        tabBarActiveTintColor: colors.arenaDourado,
         tabBarInactiveTintColor: colors.ink3,
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.surfaceBorder },
-        headerStyle: { backgroundColor: colors.primary },
-        headerTitleStyle: { color: colors.surface },
-        headerTintColor: colors.surface,
+        headerStyle: { backgroundColor: colors.arenaVerde },
+        headerTitleStyle: { color: colors.arenaDouradoClaro, fontWeight: '800' },
+        headerTintColor: colors.arenaDouradoClaro,
       }}
     >
       <Tab.Screen

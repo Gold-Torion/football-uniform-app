@@ -15,6 +15,7 @@ export interface PublicUser {
   email?: string;
   phoneE164?: string;
   cpf?: string;
+  lgpdConsentAt?: string;
   ratingAvgAsSeller?: number;
   ratingCountAsSeller: number;
   ratingAvgAsBuyer?: number;
